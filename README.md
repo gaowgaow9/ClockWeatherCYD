@@ -36,6 +36,8 @@ Copy `ClockWeatherCYD/config.example.h` to `ClockWeatherCYD/config.local.h` and 
 
 Open `UI_TUNER.html` with `tft-fonts.js` and `UI_TUNER_EDITOR.js` beside it. No build step or internet is required. Edit the four pages, export a complete JSON snapshot, and optionally re-import it. `cyd-ui-layout.json` is the bundled layout reference. See [UI_TUNER_GUIDE.md](UI_TUNER_GUIDE.md) for controls and [UI_STRUCTURE.md](UI_STRUCTURE.md) for coordinates/draw functions.
 
+![CYD UI tuner preview](docs/images/ui-tuner-preview.png)
+
 **JSON is not firmware configuration.** Translate changes manually into `ClockWeatherCYD/ClockWeatherCYD.ino`, update tuner defaults and the JSON reference, then compile and separately upload. Native TFT_eSPI font glyphs/advances are bundled; geometry, icons, sample values and dynamic positioning are previews, not proof of pixel-perfect hardware output. The sample `device.local` address is illustrative; firmware does not provide mDNS.
 
 ## Security and licensing
