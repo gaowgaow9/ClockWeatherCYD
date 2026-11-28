@@ -1,0 +1,30 @@
+# Local credentials and private settings
+config.local.h
+**/config.local.h
+secrets.h
+**/secrets.h
+.env
+.env.*
+!.env.example
+# Build artifacts and tools
+build/
+.build/
+.cache/
+arduino_cache*/
+*.elf
+*.bin
+*.hex
+*.map
+*.o
+*.a
+*.d
+*.log
+# Editor, OS and backup files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*~
+*.bak
+*.tmp
+*.previous.html

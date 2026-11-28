@@ -1,0 +1,1232 @@
+{
+  "screen": {
+    "width": 320,
+    "height": 240,
+    "coordinateOrigin": "top-left"
+  },
+  "sourceSketch": "ClockWeatherCYD/ClockWeatherCYD.ino",
+  "fontSource": "TFT_eSPI 2.5.43 bitmap fonts",
+  "note": "Clock cluster is centered in the available area: Font7 HH:MM with smaller Font4 :SS, divider x=232. Date/label and redraw bounds match firmware. Room separator starts after the divider. AQI colors: Normal 0-50, Bad 51-150, Hazard 151+ (US AQI).",
+  "navigation": {
+    "rectangles": [
+      {
+        "id": "tabClockRect",
+        "x": 3,
+        "y": 4,
+        "w": 76,
+        "h": 30,
+        "radius": 7,
+        "source": "drawTabs()"
+      },
+      {
+        "id": "tabWeatherRect",
+        "x": 82,
+        "y": 4,
+        "w": 76,
+        "h": 30,
+        "radius": 7,
+        "source": "drawTabs()"
+      },
+      {
+        "id": "tabTimerRect",
+        "x": 161,
+        "y": 4,
+        "w": 76,
+        "h": 30,
+        "radius": 7,
+        "source": "drawTabs()"
+      },
+      {
+        "id": "tabSettingsRect",
+        "x": 240,
+        "y": 4,
+        "w": 76,
+        "h": 30,
+        "radius": 7,
+        "source": "drawTabs()"
+      }
+    ]
+  },
+  "pages": {
+    "clock": {
+      "text": [
+        {
+          "id": "tabClock",
+          "text": "CLOCK",
+          "x": 41,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "clock"
+        },
+        {
+          "id": "tabWeather",
+          "text": "WEATHER",
+          "x": 120,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "weather"
+        },
+        {
+          "id": "tabTimer",
+          "text": "TIMER",
+          "x": 199,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "timer"
+        },
+        {
+          "id": "tabSettings",
+          "text": "SETTINGS",
+          "x": 278,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "settings"
+        },
+        {
+          "id": "localLabel",
+          "text": "LOCAL TIME",
+          "x": 128,
+          "y": 150,
+          "fontId": 1,
+          "align": "left",
+          "color": "#4ABEFF",
+          "source": "drawClock()"
+        },
+        {
+          "id": "clock",
+          "text": "12:34",
+          "x": 30,
+          "y": 63,
+          "fontId": 7,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawClock()",
+          "positionRule": "center HH:MM + smaller :SS within CLOCK_X..DIVIDER_X margin",
+          "possibleValues": [
+            "HH:MM",
+            "--:--"
+          ]
+        },
+        {
+          "id": "seconds",
+          "text": ":56",
+          "x": 172,
+          "y": 90,
+          "fontId": 4,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawClock()",
+          "positionRule": "x = centeredClockStart + textWidth(clock, activeFont) + 2",
+          "possibleValues": [
+            ":SS"
+          ]
+        },
+        {
+          "id": "date",
+          "text": "Sat, 28 Nov",
+          "x": 12,
+          "y": 140,
+          "fontId": 2,
+          "align": "left",
+          "color": "#FF9562",
+          "source": "drawClock()",
+          "possibleValues": [
+            "Day, DD Mon",
+            "Waiting for net"
+          ]
+        },
+        {
+          "id": "roomTitle",
+          "text": "ROOM",
+          "x": 255,
+          "y": 50,
+          "fontId": 1,
+          "align": "left",
+          "color": "#4ABEFF",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "roomTemp",
+          "text": "29.5C",
+          "x": 255,
+          "y": 60,
+          "fontId": 2,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "roomHumidity",
+          "text": "RH 53 %",
+          "x": 255,
+          "y": 80,
+          "fontId": 2,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "weatherTitle",
+          "text": "WEATHER",
+          "x": 255,
+          "y": 105,
+          "fontId": 1,
+          "align": "left",
+          "color": "#4ABEFF",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "outsideTemp",
+          "text": "29.2C",
+          "x": 255,
+          "y": 115,
+          "fontId": 2,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "outsideHumidity",
+          "text": "71 %",
+          "x": 255,
+          "y": 135,
+          "fontId": 2,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "aqi",
+          "text": "AQI 42",
+          "x": 255,
+          "y": 155,
+          "fontId": 2,
+          "align": "left",
+          "color": "#5AD662",
+          "source": "drawWeather()",
+          "possibleColors": ["#5AD662", "#FFA500", "#F80000"],
+          "colorRules": [
+            {"min": 0, "max": 50, "label": "Normal"},
+            {"min": 51, "max": 150, "label": "Bad"},
+            {"min": 151, "max": null, "label": "Hazard"}
+          ]
+        },
+        {
+          "id": "hoursTitle",
+          "text": "NEXT 3 HOURS",
+          "x": 12,
+          "y": 180,
+          "fontId": 1,
+          "align": "left",
+          "color": "#4ABEFF",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "hourTime1",
+          "text": "13:00",
+          "x": 12,
+          "y": 208,
+          "fontId": 1,
+          "align": "left",
+          "color": "#9C9D9C",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "hourTemp1",
+          "text": "30C",
+          "x": 71,
+          "y": 208,
+          "fontId": 2,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "hourTime2",
+          "text": "14:00",
+          "x": 113,
+          "y": 208,
+          "fontId": 1,
+          "align": "left",
+          "color": "#9C9D9C",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "hourTemp2",
+          "text": "31C",
+          "x": 172,
+          "y": 208,
+          "fontId": 2,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "hourTime3",
+          "text": "15:00",
+          "x": 217,
+          "y": 208,
+          "fontId": 1,
+          "align": "left",
+          "color": "#9C9D9C",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "hourTemp3",
+          "text": "30C",
+          "x": 273,
+          "y": 208,
+          "fontId": 2,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawWeather()"
+        }
+      ],
+      "conditionalText": [
+        {
+          "id": "hourIcon1Fallback",
+          "text": "?",
+          "x": 49,
+          "y": 205,
+          "fontId": 2,
+          "align": "left",
+          "color": "#9C9D9C",
+          "condition": "weather code < 0",
+          "source": "drawWeatherIcon()"
+        },
+        {
+          "id": "hourIcon2Fallback",
+          "text": "?",
+          "x": 150,
+          "y": 205,
+          "fontId": 2,
+          "align": "left",
+          "color": "#9C9D9C",
+          "condition": "weather code < 0",
+          "source": "drawWeatherIcon()"
+        },
+        {
+          "id": "hourIcon3Fallback",
+          "text": "?",
+          "x": 251,
+          "y": 205,
+          "fontId": 2,
+          "align": "left",
+          "color": "#9C9D9C",
+          "condition": "weather code < 0",
+          "source": "drawWeatherIcon()"
+        }
+      ],
+      "geometry": [
+        {
+          "id": "clockClearRegion",
+          "x": 8,
+          "y": 44,
+          "w": 224,
+          "h": 120,
+          "type": "clearRegion",
+          "source": "drawClock()"
+        },
+        {
+          "id": "dateClearRegion",
+          "x": 11,
+          "y": 138,
+          "w": 99,
+          "h": 20,
+          "type": "clearRegion",
+          "source": "drawClock()",
+          "widthRule": "max(textWidth(currentDate,2),textWidth(previousDate,2))+4"
+        },
+        {
+          "id": "rightRailClearRegion",
+          "x": 245,
+          "y": 44,
+          "w": 65,
+          "h": 132,
+          "type": "clearRegion",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "divider",
+          "x": 232,
+          "y": 45,
+          "w": 1,
+          "h": 91,
+          "type": "line",
+          "source": "drawClock()"
+        },
+        {
+          "id": "roomSeparator",
+          "x": 233,
+          "y": 100,
+          "w": 76,
+          "h": 1,
+          "type": "line",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "bottomSeparator",
+          "x": 8,
+          "y": 153,
+          "w": 304,
+          "h": 1,
+          "type": "line",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "hourCard",
+          "x": 7,
+          "y": 194,
+          "w": 304,
+          "h": 40,
+          "type": "card",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "hourDivider2",
+          "x": 108,
+          "y": 199,
+          "w": 1,
+          "h": 30,
+          "type": "line",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "hourDivider3",
+          "x": 209,
+          "y": 199,
+          "w": 1,
+          "h": 30,
+          "type": "line",
+          "source": "drawWeather()"
+        },
+        {
+          "id": "hourIcon1",
+          "x": 42,
+          "y": 201,
+          "w": 27,
+          "h": 26,
+          "type": "weatherIcon",
+          "source": "drawWeatherIcon()"
+        },
+        {
+          "id": "hourIcon2",
+          "x": 143,
+          "y": 201,
+          "w": 27,
+          "h": 26,
+          "type": "weatherIcon",
+          "source": "drawWeatherIcon()"
+        },
+        {
+          "id": "hourIcon3",
+          "x": 244,
+          "y": 201,
+          "w": 27,
+          "h": 26,
+          "type": "weatherIcon",
+          "source": "drawWeatherIcon()"
+        }
+      ]
+    },
+    "weather": {
+      "text": [
+        {
+          "id": "tabClock",
+          "text": "CLOCK",
+          "x": 41,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "clock"
+        },
+        {
+          "id": "tabWeather",
+          "text": "WEATHER",
+          "x": 120,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "weather"
+        },
+        {
+          "id": "tabTimer",
+          "text": "TIMER",
+          "x": 199,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "timer"
+        },
+        {
+          "id": "tabSettings",
+          "text": "SETTINGS",
+          "x": 278,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "settings"
+        },
+        {
+          "id": "city",
+          "text": "Sample city",
+          "x": 12,
+          "y": 47,
+          "fontId": 2,
+          "align": "left",
+          "color": "#4ABEFF",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "status",
+          "text": "Clear",
+          "x": 307,
+          "y": 49,
+          "fontId": 1,
+          "align": "right",
+          "color": "#9C9D9C",
+          "source": "drawFullWeather()",
+          "possibleValues": [
+            "current weatherStatus"
+          ]
+        },
+        {
+          "id": "currentTemp",
+          "text": "29.2 C",
+          "x": 52,
+          "y": 75,
+          "fontId": 4,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "condition",
+          "text": "Partly cloudy",
+          "x": 53,
+          "y": 108,
+          "fontId": 2,
+          "align": "left",
+          "color": "#9C9D9C",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "details",
+          "text": "Feels 32C | RH 71%",
+          "x": 139,
+          "y": 79,
+          "fontId": 1,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "wind",
+          "text": "Wind 8 km/h",
+          "x": 139,
+          "y": 96,
+          "fontId": 1,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "rain",
+          "text": "Rain 0.0 mm",
+          "x": 139,
+          "y": 113,
+          "fontId": 1,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "forecastTitle",
+          "text": "4-DAY FORECAST",
+          "x": 12,
+          "y": 140,
+          "fontId": 1,
+          "align": "left",
+          "color": "#4ABEFF",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "day1Date",
+          "text": "28 Nov",
+          "x": 45,
+          "y": 161,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "day1High",
+          "text": "H 31C",
+          "x": 45,
+          "y": 205,
+          "fontId": 1,
+          "align": "center",
+          "color": "#FFA500",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "day1Low",
+          "text": "L 24C",
+          "x": 45,
+          "y": 218,
+          "fontId": 1,
+          "align": "center",
+          "color": "#4ABEFF",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "day2Date",
+          "text": "29 Nov",
+          "x": 121,
+          "y": 161,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "day2High",
+          "text": "H 32C",
+          "x": 121,
+          "y": 205,
+          "fontId": 1,
+          "align": "center",
+          "color": "#FFA500",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "day2Low",
+          "text": "L 25C",
+          "x": 121,
+          "y": 218,
+          "fontId": 1,
+          "align": "center",
+          "color": "#4ABEFF",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "day3Date",
+          "text": "30 Nov",
+          "x": 197,
+          "y": 161,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "day3High",
+          "text": "H 31C",
+          "x": 197,
+          "y": 205,
+          "fontId": 1,
+          "align": "center",
+          "color": "#FFA500",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "day3Low",
+          "text": "L 24C",
+          "x": 197,
+          "y": 218,
+          "fontId": 1,
+          "align": "center",
+          "color": "#4ABEFF",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "day4Date",
+          "text": "01 Dec",
+          "x": 273,
+          "y": 161,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "day4High",
+          "text": "H 30C",
+          "x": 273,
+          "y": 205,
+          "fontId": 1,
+          "align": "center",
+          "color": "#FFA500",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "day4Low",
+          "text": "L 23C",
+          "x": 273,
+          "y": 218,
+          "fontId": 1,
+          "align": "center",
+          "color": "#4ABEFF",
+          "source": "drawFullWeather()"
+        }
+      ],
+      "conditionalText": [
+        {
+          "id": "currentIconFallback",
+          "text": "?",
+          "x": 27,
+          "y": 85,
+          "fontId": 2,
+          "align": "left",
+          "color": "#9C9D9C",
+          "condition": "weather code < 0",
+          "source": "drawWeatherIcon()"
+        },
+        {
+          "id": "forecastIcon1Fallback",
+          "text": "?",
+          "x": 40,
+          "y": 181,
+          "fontId": 2,
+          "align": "left",
+          "color": "#9C9D9C",
+          "condition": "weather code < 0",
+          "source": "drawWeatherIcon()"
+        },
+        {
+          "id": "forecastIcon2Fallback",
+          "text": "?",
+          "x": 116,
+          "y": 181,
+          "fontId": 2,
+          "align": "left",
+          "color": "#9C9D9C",
+          "condition": "weather code < 0",
+          "source": "drawWeatherIcon()"
+        },
+        {
+          "id": "forecastIcon3Fallback",
+          "text": "?",
+          "x": 192,
+          "y": 181,
+          "fontId": 2,
+          "align": "left",
+          "color": "#9C9D9C",
+          "condition": "weather code < 0",
+          "source": "drawWeatherIcon()"
+        },
+        {
+          "id": "forecastIcon4Fallback",
+          "text": "?",
+          "x": 268,
+          "y": 181,
+          "fontId": 2,
+          "align": "left",
+          "color": "#9C9D9C",
+          "condition": "weather code < 0",
+          "source": "drawWeatherIcon()"
+        }
+      ],
+      "geometry": [
+        {
+          "id": "currentCard",
+          "x": 10,
+          "y": 67,
+          "w": 300,
+          "h": 65,
+          "type": "card",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "currentIcon",
+          "x": 20,
+          "y": 81,
+          "w": 27,
+          "h": 26,
+          "type": "weatherIcon",
+          "source": "drawWeatherIcon()"
+        },
+        {
+          "id": "forecastCard1",
+          "x": 10,
+          "y": 155,
+          "w": 70,
+          "h": 77,
+          "type": "card",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "forecastCard2",
+          "x": 86,
+          "y": 155,
+          "w": 70,
+          "h": 77,
+          "type": "card",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "forecastCard3",
+          "x": 162,
+          "y": 155,
+          "w": 70,
+          "h": 77,
+          "type": "card",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "forecastCard4",
+          "x": 238,
+          "y": 155,
+          "w": 70,
+          "h": 77,
+          "type": "card",
+          "source": "drawFullWeather()"
+        },
+        {
+          "id": "forecastIcon1",
+          "x": 33,
+          "y": 177,
+          "w": 27,
+          "h": 26,
+          "type": "weatherIcon",
+          "source": "drawWeatherIcon()"
+        },
+        {
+          "id": "forecastIcon2",
+          "x": 109,
+          "y": 177,
+          "w": 27,
+          "h": 26,
+          "type": "weatherIcon",
+          "source": "drawWeatherIcon()"
+        },
+        {
+          "id": "forecastIcon3",
+          "x": 185,
+          "y": 177,
+          "w": 27,
+          "h": 26,
+          "type": "weatherIcon",
+          "source": "drawWeatherIcon()"
+        },
+        {
+          "id": "forecastIcon4",
+          "x": 261,
+          "y": 177,
+          "w": 27,
+          "h": 26,
+          "type": "weatherIcon",
+          "source": "drawWeatherIcon()"
+        }
+      ]
+    },
+    "timer": {
+      "text": [
+        {
+          "id": "tabClock",
+          "text": "CLOCK",
+          "x": 41,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "clock"
+        },
+        {
+          "id": "tabWeather",
+          "text": "WEATHER",
+          "x": 120,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "weather"
+        },
+        {
+          "id": "tabTimer",
+          "text": "TIMER",
+          "x": 199,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "timer"
+        },
+        {
+          "id": "tabSettings",
+          "text": "SETTINGS",
+          "x": 278,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "settings"
+        },
+        {
+          "id": "timerTitle",
+          "text": "STOPWATCH",
+          "x": 160,
+          "y": 52,
+          "fontId": 2,
+          "align": "center",
+          "color": "#4ABEFF",
+          "source": "showPage()"
+        },
+        {
+          "id": "watchHours",
+          "text": "00",
+          "x": 64,
+          "y": 88,
+          "fontId": 6,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawStopwatchTime()",
+          "positionRule": "startX = 160 - textWidth(fullTime,font)/2"
+        },
+        {
+          "id": "watchColon1",
+          "text": ":",
+          "x": 118,
+          "y": 88,
+          "fontId": 6,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawStopwatchTime()",
+          "positionRule": "startX + textWidth(hours,font)"
+        },
+        {
+          "id": "watchMinutes",
+          "text": "12",
+          "x": 133,
+          "y": 88,
+          "fontId": 6,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawStopwatchTime()",
+          "positionRule": "startX + textWidth(hours + colon,font)"
+        },
+        {
+          "id": "watchColon2",
+          "text": ":",
+          "x": 187,
+          "y": 88,
+          "fontId": 6,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawStopwatchTime()",
+          "positionRule": "startX + textWidth(hours + colon + minutes,font)"
+        },
+        {
+          "id": "watchSeconds",
+          "text": "34",
+          "x": 202,
+          "y": 88,
+          "fontId": 6,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawStopwatchTime()",
+          "positionRule": "startX + textWidth(hours + colon + minutes + colon,font)"
+        },
+        {
+          "id": "startPause",
+          "text": "START",
+          "x": 87,
+          "y": 182,
+          "fontId": 2,
+          "align": "center",
+          "color": "#071219",
+          "source": "drawStopwatchControls()",
+          "possibleValues": [
+            "START",
+            "PAUSE"
+          ]
+        },
+        {
+          "id": "reset",
+          "text": "RESET",
+          "x": 233,
+          "y": 182,
+          "fontId": 2,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawStopwatchControls()"
+        }
+      ],
+      "conditionalText": [],
+      "geometry": [
+        {
+          "id": "timeArea",
+          "x": 8,
+          "y": 86,
+          "w": 304,
+          "h": 58,
+          "type": "clearRegion",
+          "source": "drawStopwatchTime()"
+        },
+        {
+          "id": "spinner",
+          "x": 277,
+          "y": 106,
+          "w": 20,
+          "h": 20,
+          "type": "spinner",
+          "source": "drawStopwatchSpinner()"
+        },
+        {
+          "id": "startButton",
+          "x": 19,
+          "y": 166,
+          "w": 136,
+          "h": 52,
+          "type": "button",
+          "radius": 8,
+          "source": "drawStopwatchControls()",
+          "possibleColors": [
+            "#5AD662",
+            "#FFA500"
+          ]
+        },
+        {
+          "id": "resetButton",
+          "x": 165,
+          "y": 166,
+          "w": 136,
+          "h": 52,
+          "type": "button",
+          "radius": 8,
+          "source": "drawStopwatchControls()"
+        }
+      ]
+    },
+    "settings": {
+      "text": [
+        {
+          "id": "tabClock",
+          "text": "CLOCK",
+          "x": 41,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "clock"
+        },
+        {
+          "id": "tabWeather",
+          "text": "WEATHER",
+          "x": 120,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "weather"
+        },
+        {
+          "id": "tabTimer",
+          "text": "TIMER",
+          "x": 199,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "timer"
+        },
+        {
+          "id": "tabSettings",
+          "text": "SETTINGS",
+          "x": 278,
+          "y": 15,
+          "fontId": 1,
+          "align": "center",
+          "color": "#ffffff",
+          "source": "drawTabs()",
+          "activeFor": "settings"
+        },
+        {
+          "id": "settingsTitle",
+          "text": "DEVICE SETTINGS",
+          "x": 12,
+          "y": 50,
+          "fontId": 2,
+          "align": "left",
+          "color": "#4ABEFF",
+          "source": "drawSettingsPage()"
+        },
+        {
+          "id": "placeLabel",
+          "text": "Place",
+          "x": 12,
+          "y": 83,
+          "fontId": 2,
+          "align": "left",
+          "color": "#9C9D9C",
+          "source": "drawSettingsPage()"
+        },
+        {
+          "id": "placeValue",
+          "text": "Sample city",
+          "x": 307,
+          "y": 83,
+          "fontId": 2,
+          "align": "right",
+          "color": "#ffffff",
+          "source": "drawSettingsPage()"
+        },
+        {
+          "id": "timezoneLabel",
+          "text": "UTC offset",
+          "x": 12,
+          "y": 111,
+          "fontId": 2,
+          "align": "left",
+          "color": "#9C9D9C",
+          "source": "drawSettingsPage()"
+        },
+        {
+          "id": "timezoneValue",
+          "text": "7 hours",
+          "x": 307,
+          "y": 111,
+          "fontId": 2,
+          "align": "right",
+          "color": "#ffffff",
+          "source": "drawSettingsPage()"
+        },
+        {
+          "id": "wifiLabel",
+          "text": "Wi-Fi",
+          "x": 12,
+          "y": 139,
+          "fontId": 2,
+          "align": "left",
+          "color": "#9C9D9C",
+          "source": "drawSettingsPage()"
+        },
+        {
+          "id": "wifiValue",
+          "text": "Connected",
+          "x": 307,
+          "y": 139,
+          "fontId": 2,
+          "align": "right",
+          "color": "#5AD662",
+          "source": "drawSettingsPage()",
+          "possibleValues": [
+            "Connected",
+            "Setup AP",
+            "Offline"
+          ],
+          "possibleColors": [
+            "#5AD662",
+            "#FFA500"
+          ]
+        },
+        {
+          "id": "brightnessTitle",
+          "text": "DISPLAY BRIGHTNESS",
+          "x": 12,
+          "y": 157,
+          "fontId": 1,
+          "align": "left",
+          "color": "#4ABEFF",
+          "source": "drawBrightnessControl()"
+        },
+        {
+          "id": "brightnessDim",
+          "text": "DIM",
+          "x": 14,
+          "y": 186,
+          "fontId": 1,
+          "align": "left",
+          "color": "#9C9D9C",
+          "source": "drawBrightnessControl()"
+        },
+        {
+          "id": "brightnessPercent",
+          "text": "76%",
+          "x": 306,
+          "y": 186,
+          "fontId": 1,
+          "align": "right",
+          "color": "#9C9D9C",
+          "source": "drawBrightnessControl()"
+        },
+        {
+          "id": "browserInstruction",
+          "text": "Edit settings in a browser:",
+          "x": 12,
+          "y": 204,
+          "fontId": 1,
+          "align": "left",
+          "color": "#4ABEFF",
+          "source": "drawSettingsPage()"
+        },
+        {
+          "id": "browserAddress",
+          "text": "http://device.local/settings",
+          "x": 12,
+          "y": 217,
+          "fontId": 1,
+          "align": "left",
+          "color": "#ffffff",
+          "source": "drawSettingsPage()",
+          "possibleValues": [
+            "http://<device-ip>/settings",
+            "http://192.168.4.1/settings",
+            "Waiting for Wi-Fi"
+          ]
+        },
+        {
+          "id": "browserCredential",
+          "text": "Browser: admin / ********",
+          "x": 12,
+          "y": 230,
+          "fontId": 1,
+          "align": "left",
+          "color": "#9C9D9C",
+          "source": "drawSettingsPage()"
+        }
+      ],
+      "conditionalText": [],
+      "geometry": [
+        {
+          "id": "brightnessSlider",
+          "x": 14,
+          "y": 169,
+          "w": 292,
+          "h": 20,
+          "type": "slider",
+          "radius": 8,
+          "source": "drawBrightnessControl()"
+        }
+      ]
+    }
+  }
+}

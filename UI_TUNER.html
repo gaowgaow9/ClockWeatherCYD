@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClockWeatherCYD — UI Tuner</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1118;--panel:#151c26;--line:#283442;--muted:#91a0b2;--ink:#e8edf3;--cyan:#4ABEFF;--accent:#58c6d1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",sans-serif}
+header{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#101720;position:sticky;top:0;z-index:2}
+.brand{font-weight:700;letter-spacing:.02em}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:400;letter-spacing:0}
+.actions{display:flex;gap:8px}button,select,input{font:inherit;color:var(--ink)}button{border:1px solid #354453;background:#18222d;border-radius:7px;padding:8px 11px;cursor:pointer}button:hover{border-color:var(--accent);background:#202e39}button.primary{background:#126570;border-color:#258b96}
+main{display:grid;grid-template-columns:minmax(300px,350px) minmax(440px,1fr);gap:22px;max-width:1440px;margin:0 auto;padding:22px}
+.panel{border:1px solid var(--line);background:var(--panel);border-radius:10px;overflow:hidden}.panel h2{font-size:13px;margin:0;padding:13px 15px;border-bottom:1px solid var(--line);letter-spacing:.04em;text-transform:uppercase}.panelbody{padding:15px}.field{margin-bottom:14px}.field label{display:flex;justify-content:space-between;color:#c4ced8;font-size:12px;margin-bottom:6px}.field label output{color:var(--cyan);font-variant-numeric:tabular-nums}select,input[type=color]{width:100%;background:#0e141c;border:1px solid #354453;border-radius:6px;padding:8px}input[type=range]{width:100%;accent-color:#4ABEFF}input[type=number]{background:#0e141c;border:1px solid #354453;border-radius:6px;padding:7px;width:100%}.xy{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hint{font-size:11px;color:var(--muted);line-height:1.5}.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.layers{display:flex;flex-direction:column;gap:4px;max-height:240px;overflow:auto}.layer{display:flex;justify-content:space-between;padding:6px 8px;border-radius:5px;color:#c4ced8;font-size:12px;cursor:pointer}.layer:hover,.layer.active{background:#17333a;color:#9fffff}.right{min-width:0}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.toolbar label{font-size:12px;color:var(--muted)}.screenwrap{background:radial-gradient(ellipse at 50% 45%,#1c2732,#10151c 75%);border:1px solid var(--line);border-radius:10px;min-height:570px;display:flex;justify-content:center;align-items:center;padding:34px;overflow:hidden}.device{position:relative;width:min(100%,800px);aspect-ratio:4/3;box-shadow:0 18px 55px #0009,0 0 0 9px #202a34;border-radius:4px;background:#080C08;overflow:hidden;touch-action:none}.device canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.scale-label{font-size:11px;color:var(--muted);margin-left:auto}.bottomnote{margin-top:13px;color:var(--muted);font-size:11px}.jsonbox{width:100%;height:120px;resize:vertical;background:#0b1118;color:#b9e8eb;border:1px solid var(--line);border-radius:6px;padding:8px;font:11px ui-monospace,monospace}.hidden{display:none!important}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:12px}.screenwrap{min-height:0;padding:25px 16px}.device{width:min(100%,650px)}header{padding:0 12px}}
+</style>
+</head>
+<body>
+<header><div class="brand">CYD UI Tuner<small>ClockWeatherCYD · 320 × 240 layout preview</small></div><div class="actions"><button id="reset">Reset page</button><button class="primary" id="export">Download layout JSON</button></div></header>
+<main>
+<section class="panel"><h2>Selected element</h2><div class="panelbody">
+<div class="field"><label for="page">Screen page</label><select id="page"><option value="clock">Clock & weather</option><option value="weather">Weather forecast</option><option value="timer">Stopwatch</option><option value="settings">Settings</option></select></div>
+<div class="field"><label for="element">Element</label><select id="element"></select></div>
+<div class="field"><label>Position <span>pixels from screen top-left</span></label><div class="xy"><div><label for="x">X</label><input id="x" type="number" min="0" max="319"></div><div><label for="y">Y</label><input id="y" type="number" min="0" max="239"></div></div></div>
+<div class="field"><label>Card / section size <span>pixels</span></label><div class="xy"><div><label for="width">Width</label><input id="width" type="number" min="1" max="320"></div><div><label for="height">Height</label><input id="height" type="number" min="1" max="240"></div></div></div>
+<div class="field"><label for="font">TFT_eSPI font</label><select id="font"><option value="1">Font 1 — GLCD · 8 px</option><option value="2">Font 2 · 16 px</option><option value="4">Font 4 · 26 px</option><option value="6">Font 6 · 48 px numeric</option><option value="7">Font 7 · 48 px seven-segment</option></select><div class="hint">These are the exact bitmap fonts and glyph widths used by the device firmware. Fonts 6 and 7 are intended for numbers/time.</div></div>
+<div class="field"><label for="color">Text / accent color</label><input id="color" type="color" value="#ffffff"></div>
+<div class="field"><label for="spacing">Global spacing <output id="spacingOut"></output></label><input id="spacing" type="range" min="0" max="20" value="0"><div class="hint">Adds a visual offset to the preview's content areas; firmware spacing is currently set with individual coordinates.</div></div>
+<div class="field"><label>Layers</label><div class="layers" id="layers"></div></div>
+<p class="hint">Drag text to reposition it. Select a card or section layer to edit its X/Y/width/height. Choose a TFT font ID to preview the real device glyphs. Coordinates are firmware 320×240 pixels. Changes are saved in this browser.</p>
+</div></section>
+<section class="right"><div class="toolbar"><label>Preview scale</label><input id="zoom" type="range" min="1" max="3" step=".05" value="2"><span class="scale-label" id="zoomLabel"></span><span class="scale-label">Exact TFT_eSPI font bitmaps · geometry preview</span></div>
+<div class="screenwrap"><div class="device" id="device"><canvas id="canvas" width="320" height="240"></canvas></div></div>
+<div class="bottomnote">Text glyphs, pixel heights, and character advances come from TFT_eSPI 2.5.43. Defaults are synchronized to the current <code>ClockWeatherCYD/ClockWeatherCYD.ino</code>; export includes every page text anchor and every card/section/icon geometry, including unchanged defaults.</div>
+<div class="panel" style="margin-top:16px"><h2>Exported coordinates</h2><div class="panelbody"><textarea class="jsonbox" id="json" readonly placeholder="Click Export layout JSON"></textarea></div></div>
+</section>
+</main>
+<script src="tft-fonts.js"></script>
+<script>
+const commonText=[
+ {id:'tabClock',text:'CLOCK',x:41,y:15,fontId:1,color:'#ffffff',align:'center',activeFor:'clock',source:'drawTabs()'},
+ {id:'tabWeather',text:'WEATHER',x:120,y:15,fontId:1,color:'#ffffff',align:'center',activeFor:'weather',source:'drawTabs()'},
+ {id:'tabTimer',text:'TIMER',x:199,y:15,fontId:1,color:'#ffffff',align:'center',activeFor:'timer',source:'drawTabs()'},
+ {id:'tabSettings',text:'SETTINGS',x:278,y:15,fontId:1,color:'#ffffff',align:'center',activeFor:'settings',source:'drawTabs()'}
+];
+const tabRects=[{id:'tabClockRect',x:3,y:4,w:76,h:30,r:7,type:'tab',activeFor:'clock',source:'drawTabs()'}, {id:'tabWeatherRect',x:82,y:4,w:76,h:30,r:7,type:'tab',activeFor:'weather',source:'drawTabs()'}, {id:'tabTimerRect',x:161,y:4,w:76,h:30,r:7,type:'tab',activeFor:'timer',source:'drawTabs()'}, {id:'tabSettingsRect',x:240,y:4,w:76,h:30,r:7,type:'tab',activeFor:'settings',source:'drawTabs()'}];
+const base={
+ clock:[
+  {id:'localLabel',text:'LOCAL TIME',x:128,y:150,fontId:1,color:'#4ABEFF',source:'drawClock()'},
+  {id:'clock',text:'12:34',x:30,y:63,fontId:7,color:'#ffffff',source:'drawClock()',positionRule:'center HH:MM + small :SS within CLOCK_X..DIVIDER_X margin',possibleValues:['HH:MM','--:--']},
+  {id:'seconds',text:':56',x:172,y:90,fontId:4,color:'#ffffff',source:'drawClock()',positionRule:'x = centeredClockStart + textWidth(clock, activeFont) + 2',possibleValues:[':SS']},
+  {id:'date',text:'Sat, 28 Nov',x:12,y:140,fontId:2,color:'#FF9562',source:'drawClock()',possibleValues:['Day, DD Mon','Waiting for net']},
+  {id:'roomTitle',text:'ROOM',x:255,y:50,fontId:1,color:'#4ABEFF',source:'drawWeather()'},
+  {id:'roomTemp',text:'29.5C',x:255,y:60,fontId:2,color:'#ffffff',source:'drawWeather()'},
+  {id:'roomHumidity',text:'RH 53 %',x:255,y:80,fontId:2,color:'#ffffff',source:'drawWeather()'},
+  {id:'weatherTitle',text:'WEATHER',x:255,y:105,fontId:1,color:'#4ABEFF',source:'drawWeather()'},
+  {id:'outsideTemp',text:'29.2C',x:255,y:115,fontId:2,color:'#ffffff',source:'drawWeather()'},
+  {id:'outsideHumidity',text:'71 %',x:255,y:135,fontId:2,color:'#ffffff',source:'drawWeather()'},
+  {id:'aqi',text:'AQI 42',x:255,y:155,fontId:2,color:'#5AD662',source:'drawWeather()',possibleColors:['#5AD662','#FFA500','#F80000'],colorRules:[{min:0,max:50,label:'Normal'},{min:51,max:150,label:'Bad'},{min:151,max:null,label:'Hazard'}]},
+  {id:'hoursTitle',text:'NEXT 3 HOURS',x:12,y:180,fontId:1,color:'#4ABEFF',source:'drawWeather()'},
+  {id:'hourTime1',text:'13:00',x:12,y:208,fontId:1,color:'#9C9D9C',source:'drawWeather()'},
+  {id:'hourTemp1',text:'30C',x:71,y:208,fontId:2,color:'#ffffff',source:'drawWeather()'},
+  {id:'hourTime2',text:'14:00',x:113,y:208,fontId:1,color:'#9C9D9C',source:'drawWeather()'},
+  {id:'hourTemp2',text:'31C',x:172,y:208,fontId:2,color:'#ffffff',source:'drawWeather()'},
+  {id:'hourTime3',text:'15:00',x:217,y:208,fontId:1,color:'#9C9D9C',source:'drawWeather()'},
+  {id:'hourTemp3',text:'30C',x:273,y:208,fontId:2,color:'#ffffff',source:'drawWeather()'}
+ ],
+ weather:[
+  {id:'city',text:'Sample city',x:12,y:47,fontId:2,color:'#4ABEFF',source:'drawFullWeather()'},
+  {id:'status',text:'Clear',x:307,y:49,fontId:1,color:'#9C9D9C',align:'right',source:'drawFullWeather()',possibleValues:['current weatherStatus']},
+  {id:'currentTemp',text:'29.2 C',x:52,y:75,fontId:4,color:'#ffffff',source:'drawFullWeather()'},
+  {id:'condition',text:'Partly cloudy',x:53,y:108,fontId:2,color:'#9C9D9C',source:'drawFullWeather()'},
+  {id:'details',text:'Feels 32C | RH 71%',x:139,y:79,fontId:1,color:'#ffffff',source:'drawFullWeather()'},
+  {id:'wind',text:'Wind 8 km/h',x:139,y:96,fontId:1,color:'#ffffff',source:'drawFullWeather()'},
+  {id:'rain',text:'Rain 0.0 mm',x:139,y:113,fontId:1,color:'#ffffff',source:'drawFullWeather()'},
+  {id:'forecastTitle',text:'4-DAY FORECAST',x:12,y:140,fontId:1,color:'#4ABEFF',source:'drawFullWeather()'},
+  {id:'day1Date',text:'28 Nov',x:45,y:161,fontId:1,color:'#ffffff',align:'center',source:'drawFullWeather()'}, {id:'day1High',text:'H 31C',x:45,y:205,fontId:1,color:'#FFA500',align:'center',source:'drawFullWeather()'}, {id:'day1Low',text:'L 24C',x:45,y:218,fontId:1,color:'#4ABEFF',align:'center',source:'drawFullWeather()'},
+  {id:'day2Date',text:'29 Nov',x:121,y:161,fontId:1,color:'#ffffff',align:'center',source:'drawFullWeather()'}, {id:'day2High',text:'H 32C',x:121,y:205,fontId:1,color:'#FFA500',align:'center',source:'drawFullWeather()'}, {id:'day2Low',text:'L 25C',x:121,y:218,fontId:1,color:'#4ABEFF',align:'center',source:'drawFullWeather()'},
+  {id:'day3Date',text:'30 Nov',x:197,y:161,fontId:1,color:'#ffffff',align:'center',source:'drawFullWeather()'}, {id:'day3High',text:'H 31C',x:197,y:205,fontId:1,color:'#FFA500',align:'center',source:'drawFullWeather()'}, {id:'day3Low',text:'L 24C',x:197,y:218,fontId:1,color:'#4ABEFF',align:'center',source:'drawFullWeather()'},
+  {id:'day4Date',text:'01 Dec',x:273,y:161,fontId:1,color:'#ffffff',align:'center',source:'drawFullWeather()'}, {id:'day4High',text:'H 30C',x:273,y:205,fontId:1,color:'#FFA500',align:'center',source:'drawFullWeather()'}, {id:'day4Low',text:'L 23C',x:273,y:218,fontId:1,color:'#4ABEFF',align:'center',source:'drawFullWeather()'}
+ ],
+ timer:[
+  {id:'timerTitle',text:'STOPWATCH',x:160,y:52,fontId:2,color:'#4ABEFF',align:'center',source:'showPage()'},
+  {id:'watchHours',text:'00',x:64,y:88,fontId:6,color:'#ffffff',source:'drawStopwatchTime()',positionRule:'startX = 160 - textWidth(fullTime,font)/2'},
+  {id:'watchColon1',text:':',x:118,y:88,fontId:6,color:'#ffffff',source:'drawStopwatchTime()',positionRule:'startX + textWidth(hours,font)'},
+  {id:'watchMinutes',text:'12',x:133,y:88,fontId:6,color:'#ffffff',source:'drawStopwatchTime()',positionRule:'startX + textWidth(hours + colon,font)'},
+  {id:'watchColon2',text:':',x:187,y:88,fontId:6,color:'#ffffff',source:'drawStopwatchTime()',positionRule:'startX + textWidth(hours + colon + minutes,font)'},
+  {id:'watchSeconds',text:'34',x:202,y:88,fontId:6,color:'#ffffff',source:'drawStopwatchTime()',positionRule:'startX + textWidth(hours + colon + minutes + colon,font)'},
+  {id:'startPause',text:'START',x:87,y:182,fontId:2,color:'#071219',align:'center',source:'drawStopwatchControls()',possibleValues:['START','PAUSE']},
+  {id:'reset',text:'RESET',x:233,y:182,fontId:2,color:'#ffffff',align:'center',source:'drawStopwatchControls()'}
+ ],
+ settings:[
+  {id:'settingsTitle',text:'DEVICE SETTINGS',x:12,y:50,fontId:2,color:'#4ABEFF',source:'drawSettingsPage()'},
+  {id:'placeLabel',text:'Place',x:12,y:83,fontId:2,color:'#9C9D9C',source:'drawSettingsPage()'}, {id:'placeValue',text:'Sample city',x:307,y:83,fontId:2,color:'#ffffff',align:'right',source:'drawSettingsPage()'},
+  {id:'timezoneLabel',text:'UTC offset',x:12,y:111,fontId:2,color:'#9C9D9C',source:'drawSettingsPage()'}, {id:'timezoneValue',text:'7 hours',x:307,y:111,fontId:2,color:'#ffffff',align:'right',source:'drawSettingsPage()'},
+  {id:'wifiLabel',text:'Wi-Fi',x:12,y:139,fontId:2,color:'#9C9D9C',source:'drawSettingsPage()'}, {id:'wifiValue',text:'Connected',x:307,y:139,fontId:2,color:'#5AD662',align:'right',source:'drawSettingsPage()',possibleValues:['Connected','Setup AP','Offline'],possibleColors:['#5AD662','#FFA500']},
+  {id:'brightnessTitle',text:'DISPLAY BRIGHTNESS',x:12,y:157,fontId:1,color:'#4ABEFF',source:'drawBrightnessControl()'},
+  {id:'brightnessDim',text:'DIM',x:14,y:186,fontId:1,color:'#9C9D9C',source:'drawBrightnessControl()'}, {id:'brightnessPercent',text:'76%',x:306,y:186,fontId:1,color:'#9C9D9C',align:'right',source:'drawBrightnessControl()'},
+  {id:'browserInstruction',text:'Edit settings in a browser:',x:12,y:204,fontId:1,color:'#4ABEFF',source:'drawSettingsPage()'},
+  {id:'browserAddress',text:'http://device.local/settings',x:12,y:217,fontId:1,color:'#ffffff',source:'drawSettingsPage()',possibleValues:['http://<device-ip>/settings','http://192.168.4.1/settings','Waiting for Wi-Fi']},
+  {id:'browserCredential',text:'Browser: admin / ********',x:12,y:230,fontId:1,color:'#9C9D9C',source:'drawSettingsPage()'}
+ ]
+};
+const fixed={
+ clock:[
+  {id:'clockClearRegion',x:8,y:44,w:224,h:120,type:'clearRegion',source:'drawClock()'}, {id:'dateClearRegion',x:11,y:138,w:99,h:20,type:'clearRegion',widthRule:'max(textWidth(currentDate,2),textWidth(previousDate,2))+4',source:'drawClock()'},
+  {id:'rightRailClearRegion',x:245,y:44,w:65,h:132,type:'clearRegion',source:'drawWeather()'}, {id:'divider',x:232,y:45,w:1,h:91,type:'line',color:'#101410',source:'drawClock()'}, {id:'roomSeparator',x:233,y:100,w:76,h:1,type:'line',color:'#101410',source:'drawWeather()'}, {id:'bottomSeparator',x:8,y:153,w:304,h:1,type:'line',color:'#101410',source:'drawWeather()'},
+  {id:'hourCard',x:7,y:194,w:304,h:40,type:'card',source:'drawWeather()'}, {id:'hourDivider2',x:108,y:199,w:1,h:30,type:'line',color:'#080C08',source:'drawWeather()'}, {id:'hourDivider3',x:209,y:199,w:1,h:30,type:'line',color:'#080C08',source:'drawWeather()'},
+  {id:'hourIcon1',x:42,y:201,w:27,h:26,type:'weatherIcon',source:'drawWeatherIcon()'}, {id:'hourIcon2',x:143,y:201,w:27,h:26,type:'weatherIcon',source:'drawWeatherIcon()'}, {id:'hourIcon3',x:244,y:201,w:27,h:26,type:'weatherIcon',source:'drawWeatherIcon()'}
+ ],
+ weather:[
+  {id:'currentCard',x:10,y:67,w:300,h:65,type:'card',source:'drawFullWeather()'}, {id:'currentIcon',x:20,y:81,w:27,h:26,type:'weatherIcon',source:'drawWeatherIcon()'},
+  ...[0,1,2,3].map(i=>({id:`forecastCard${i+1}`,x:10+i*76,y:155,w:70,h:77,type:'card',source:'drawFullWeather()'})),
+  ...[0,1,2,3].map(i=>({id:`forecastIcon${i+1}`,x:33+i*76,y:177,w:27,h:26,type:'weatherIcon',source:'drawWeatherIcon()'}))
+ ],
+ timer:[
+  {id:'timeArea',x:8,y:86,w:304,h:58,type:'clearRegion',source:'drawStopwatchTime()'}, {id:'spinner',x:277,y:106,w:20,h:20,type:'spinner',source:'drawStopwatchSpinner()'},
+  {id:'startButton',x:19,y:166,w:136,h:52,r:8,type:'button',color:'#5AD662',possibleColors:['#5AD662','#FFA500'],source:'drawStopwatchControls()'}, {id:'resetButton',x:165,y:166,w:136,h:52,r:8,type:'button',color:'#101410',source:'drawStopwatchControls()'}
+ ],
+ settings:[{id:'brightnessSlider',x:14,y:169,w:292,h:20,r:8,type:'slider',source:'drawBrightnessControl()'}]
+};
+const geomLabels={clockClearRegion:'Clock redraw region',dateClearRegion:'Date redraw region',rightRailClearRegion:'Right rail redraw region',divider:'Clock divider',roomSeparator:'Room details separator',bottomSeparator:'Hourly strip divider',hourCard:'Three-hour forecast card',hourDivider2:'Hourly column divider 2',hourDivider3:'Hourly column divider 3',hourIcon1:'Hourly weather icon 1',hourIcon2:'Hourly weather icon 2',hourIcon3:'Hourly weather icon 3',currentCard:'Current weather card',currentIcon:'Current condition icon',forecastCard1:'Day 1 forecast card',forecastCard2:'Day 2 forecast card',forecastCard3:'Day 3 forecast card',forecastCard4:'Day 4 forecast card',forecastIcon1:'Day 1 weather icon',forecastIcon2:'Day 2 weather icon',forecastIcon3:'Day 3 weather icon',forecastIcon4:'Day 4 weather icon',timeArea:'Stopwatch time redraw region',spinner:'Stopwatch spinner',startButton:'Start / pause button',resetButton:'Reset button',brightnessSlider:'Brightness slider'};
+const labels={tabClock:'Tab text: CLOCK',tabWeather:'Tab text: WEATHER',tabTimer:'Tab text: TIMER',tabSettings:'Tab text: SETTINGS',localLabel:'Local time heading',clock:'Main clock HH:MM',seconds:'Clock seconds',date:'Date',roomTitle:'Room MQTT heading',roomTemp:'Room temperature',roomHumidity:'Room humidity',weatherTitle:'Weather heading',outsideTemp:'Outside temperature',outsideHumidity:'Outside humidity',aqi:'Air quality',hoursTitle:'Hourly forecast heading',hourTime1:'Hour 1 time',hourTemp1:'Hour 1 temperature',hourTime2:'Hour 2 time',hourTemp2:'Hour 2 temperature',hourTime3:'Hour 3 time',hourTemp3:'Hour 3 temperature',city:'Place name',status:'Weather status',currentTemp:'Current temperature',condition:'Condition',details:'Feels-like / humidity',wind:'Wind',rain:'Rain',forecastTitle:'Forecast heading',day1Date:'Day 1 date',day1High:'Day 1 high',day1Low:'Day 1 low',day2Date:'Day 2 date',day2High:'Day 2 high',day2Low:'Day 2 low',day3Date:'Day 3 date',day3High:'Day 3 high',day3Low:'Day 3 low',day4Date:'Day 4 date',day4High:'Day 4 high',day4Low:'Day 4 low',timerTitle:'Stopwatch heading',watchHours:'Stopwatch hours',watchColon1:'Stopwatch colon 1',watchMinutes:'Stopwatch minutes',watchColon2:'Stopwatch colon 2',watchSeconds:'Stopwatch seconds',startPause:'Start / pause text',reset:'Reset text',settingsTitle:'Settings heading',placeLabel:'Place label',placeValue:'Place value',timezoneLabel:'Timezone label',timezoneValue:'Timezone value',wifiLabel:'Wi-Fi label',wifiValue:'Wi-Fi status',brightnessTitle:'Brightness heading',brightnessDim:'Brightness minimum',brightnessPercent:'Brightness percent',browserInstruction:'Browser instruction',browserAddress:'Browser address',browserCredential:'Browser credentials'};
+const canvas=document.querySelector('#canvas'),ctx=canvas.getContext('2d');let page='clock',selected='clock',spacing=0,zoom=2,drag=null;
+let data={}; // Restored and validated by the editor extension.
+function nodes(){return [...commonText,...base[page]].map(n=>{const v=data[page]?.[n.id]||{};return{...n,x:v.x??n.x,y:v.y??n.y,fontId:v.fontId??n.fontId,color:v.color??n.color,align:v.align??n.align??'left',text:v.text??n.text,type:'text'}})}
+function geometries(){return(fixed[page]||[]).map(n=>{const v=data[page]?.[n.id]||{};return{...n,x:v.x??n.x,y:v.y??n.y,w:v.w??n.w,h:v.h??n.h,type:n.type}})}
+function items(){return [...nodes(),...geometries()]}
+function save(){localStorage.setItem('cyd-ui-layout-v3',JSON.stringify(data))}
+const glyphCache={};
+function glyph(fid,code){const f=CYD_TFT_FONTS[String(fid)];if(!f)return null;return f.g[String(code)]||null}
+function bitmap(fid,code){const key=fid+':'+code;if(glyphCache[key])return glyphCache[key];const g=glyph(fid,code);if(!g)return null;const binary=atob(g[1]);const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));const bits=new Uint8Array(g[0]*CYD_TFT_FONTS[String(fid)].h);for(let i=0;i<bits.length;i++)bits[i]=(bytes[i>>3]>>(7-(i&7)))&1;return glyphCache[key]={w:g[0],h:CYD_TFT_FONTS[String(fid)].h,bits}}
+function textWidth(text,fid){let w=0;for(const ch of text){if(ch==='\n')continue;const g=glyph(fid,ch.charCodeAt(0));if(g)w+=fid===1?6:g[0]}return w}
+function drawTftText(text,x,y,fid,color,align='left'){const width=textWidth(text,fid);if(align==='center')x-=Math.floor(width/2);if(align==='right')x-=width;let cursor=x;ctx.fillStyle=color;for(const ch of text){const code=ch.charCodeAt(0),g=bitmap(fid,code);if(g){for(let yy=0;yy<g.h;yy++){let xx=0;while(xx<g.w){while(xx<g.w&&!g.bits[yy*g.w+xx])xx++;const start=xx;while(xx<g.w&&g.bits[yy*g.w+xx])xx++;if(xx>start)ctx.fillRect(cursor+start,y+yy,xx-start,1)}}cursor+=fid===1?6:g.w}}return width}
+function paintIcon(g){const x=g.x,y=g.y;ctx.fillStyle='#ffa600';ctx.beginPath();ctx.arc(x+10,y+9,6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(x+10,y+13,5,0,Math.PI*2);ctx.arc(x+17,y+11,6,0,Math.PI*2);ctx.roundRect(x+5,y+13,21,7,3);ctx.fill()}
+function render(){
+ ctx.clearRect(0,0,320,240);ctx.fillStyle='#080C08';ctx.fillRect(0,0,320,240);
+ geometries().forEach(g=>{ctx.beginPath();if(g.type==='card'||g.type==='button'){ctx.roundRect(g.x,g.y,g.w,g.h,g.r||6);ctx.fillStyle=g.type==='button'?(g.id==='startButton'?'#5AD662':(g.color||'#101410')):'#101410';ctx.fill()}else if(g.type==='slider'){ctx.roundRect(g.x,g.y,g.w,g.h,g.r||8);ctx.fillStyle='#101410';ctx.fill();ctx.roundRect(g.x,g.y,Math.round(g.w*.73),g.h,g.r||8);ctx.fillStyle='#4ABEFF';ctx.fill();ctx.beginPath();ctx.arc(g.x+g.w*.73,g.y+g.h/2,8,0,Math.PI*2);ctx.fillStyle='#fff';ctx.fill()}else if(g.type==='weatherIcon'){paintIcon(g)}else if(g.type==='spinner'){ctx.beginPath();ctx.arc(g.x+g.w/2,g.y+g.h/2,9,0,Math.PI*2);ctx.strokeStyle='#9C9D9C';ctx.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(g.x+g.w/2+2*Math.cos(a),g.y+g.h/2+2*Math.sin(a));ctx.lineTo(g.x+g.w/2+7*Math.cos(a),g.y+g.h/2+7*Math.sin(a));ctx.strokeStyle=i===0?'#4ABEFF':'#101410';ctx.stroke()}}else if(g.type==='clearRegion'){ctx.fillStyle='#080C08';ctx.fillRect(g.x,g.y,g.w,g.h)}else{ctx.fillStyle=g.color||'#101410';ctx.fillRect(g.x,g.y,g.w,g.h)}if(g.id===selected){ctx.strokeStyle='#9fffff';ctx.setLineDash([3,2]);ctx.strokeRect(g.x-2,g.y-2,g.w+4,g.h+4);ctx.setLineDash([])}});
+ tabRects.forEach(r=>{ctx.beginPath();ctx.roundRect(r.x,r.y,r.w,r.h,r.r);ctx.fillStyle=page===r.activeFor?'#4ABEFF':'#101410';ctx.fill()});
+ nodes().forEach(n=>{const x=n.x+(spacing?Math.sign(n.x-160)*spacing:0),y=n.y+(spacing?Math.sign(n.y-120)*spacing:0);const lines=n.text.split('\n'),fh=CYD_TFT_FONTS[String(n.fontId)].h,color=n.activeFor?(page===n.activeFor?'#080C08':'#FFFFFF'):n.color,left=x-(n.align==='center'?Math.floor(textWidth(lines[0],n.fontId)/2):n.align==='right'?textWidth(lines[0],n.fontId):0);lines.forEach((line,i)=>drawTftText(line,x,y+i*(fh+2),n.fontId,color,n.align));if(n.id===selected){const w=Math.max(24,...lines.map(a=>textWidth(a,n.fontId)));ctx.strokeStyle='#9fffff';ctx.setLineDash([3,2]);ctx.strokeRect(left-2,y-2,w+4,Math.max(fh+4,lines.length*(fh+2))+2);ctx.setLineDash([])}});
+ document.querySelector('#device').style.width=`min(100%, ${320*zoom}px)`;document.querySelector('#zoomLabel').textContent=`${zoom.toFixed(2)}× preview`;
+}
+function refreshLayers(){const ns=items();const sel=document.querySelector('#element'),old=selected;sel.innerHTML='';ns.forEach(n=>{let o=document.createElement('option');o.value=n.id;o.textContent=labels[n.id]||geomLabels[n.id]||n.id;sel.append(o)});selected=ns.some(n=>n.id===old)?old:ns[0].id;sel.value=selected;const layers=document.querySelector('#layers');layers.innerHTML='';ns.forEach(n=>{const d=document.createElement('div');d.className='layer'+(n.id===selected?' active':'');d.textContent=labels[n.id]||geomLabels[n.id]||n.id;d.onclick=()=>{selected=n.id;sel.value=selected;syncInputs();refreshLayers()};layers.append(d)});syncInputs();render()}
+function syncInputs(){const n=items().find(a=>a.id===selected);if(!n)return;document.querySelector('#x').value=Math.round(n.x);document.querySelector('#y').value=Math.round(n.y);const isGeom=n.type!=='text';document.querySelector('#width').value=isGeom?Math.round(n.w):'';document.querySelector('#height').value=isGeom?Math.round(n.h):'';document.querySelector('#width').disabled=!isGeom;document.querySelector('#height').disabled=!isGeom;document.querySelector('#font').disabled=isGeom;document.querySelector('#color').disabled=isGeom;if(!isGeom){document.querySelector('#font').value=n.fontId;document.querySelector('#color').value=n.color}}
+function update(k,v){if(!data[page])data[page]={};data[page][selected]={...data[page][selected],[k]:v};save();syncInputs();render()}
+document.querySelector('#page').onchange=e=>{page=e.target.value;refreshLayers()};document.querySelector('#element').onchange=e=>{selected=e.target.value;refreshLayers()};document.querySelector('#x').oninput=e=>update('x',+e.target.value);document.querySelector('#y').oninput=e=>update('y',+e.target.value);document.querySelector('#width').oninput=e=>update('w',+e.target.value);document.querySelector('#height').oninput=e=>update('h',+e.target.value);document.querySelector('#font').onchange=e=>update('fontId',+e.target.value);document.querySelector('#color').oninput=e=>update('color',e.target.value);document.querySelector('#spacing').oninput=e=>{spacing=+e.target.value;document.querySelector('#spacingOut').textContent=`${spacing}px`;render()};document.querySelector('#zoom').oninput=e=>{zoom=+e.target.value;render()};
+function fullLayoutSnapshot(){const currentPage=page,pages={};for(const p of Object.keys(base)){page=p;const shapes=geometries();pages[p]={text:nodes().map(n=>({id:n.id,text:n.text,x:n.x,y:n.y,fontId:n.fontId,align:n.align||'left',color:n.color,source:n.source,...(n.activeFor?{activeFor:n.activeFor}:{}),...(n.positionRule?{positionRule:n.positionRule}:{}),...(n.possibleValues?{possibleValues:n.possibleValues}:{}),...(n.possibleColors?{possibleColors:n.possibleColors}:{}),...(n.colorRules?{colorRules:n.colorRules}:{})})),conditionalText:shapes.filter(g=>g.type==='weatherIcon').map(g=>({id:g.id+'Fallback',text:'?',x:g.x+7,y:g.y+4,fontId:2,align:'left',color:'#9C9D9C',condition:'weather code < 0',source:'drawWeatherIcon()'})),geometry:shapes.map(g=>({id:g.id,x:g.x,y:g.y,w:g.w,h:g.h,type:g.type,...(g.r?{radius:g.r}:{}),source:g.source,...(g.widthRule?{widthRule:g.widthRule}:{}),...(g.possibleColors?{possibleColors:g.possibleColors}:{})}))}}page=currentPage;return{screen:{width:320,height:240,coordinateOrigin:'top-left'},sourceSketch:'ClockWeatherCYD/ClockWeatherCYD.ino',fontSource:'TFT_eSPI 2.5.43 bitmap fonts',note:'Complete layout snapshot: all text anchors and editable geometry are included. The clock centers Font7 HH:MM with smaller Font4 :SS before divider x=232; separators are at y=100 and y=153. AQI bands: Normal 0-50, Bad 51-150, Hazard 151+ (US AQI).',navigation:{rectangles:tabRects.map(r=>({id:r.id,x:r.x,y:r.y,w:r.w,h:r.h,radius:r.r,source:r.source}))},pages}}
+document.querySelector('#reset').onclick=()=>{delete data[page];save();refreshLayers()};document.querySelector('#export').onclick=()=>{const s=JSON.stringify(fullLayoutSnapshot(),null,2);document.querySelector('#json').value=s;const blob=new Blob([s],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='cyd-ui-layout.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);navigator.clipboard?.writeText(s).catch(()=>{});document.querySelector('#json').scrollIntoView({behavior:'smooth',block:'nearest'})};
+function point(ev){const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*320/r.width,y:(ev.clientY-r.top)*240/r.height}}
+canvas.addEventListener('pointerdown',e=>{const p=point(e);for(const g of geometries().reverse()){if(p.x>=g.x&&p.x<=g.x+g.w&&p.y>=g.y&&p.y<=g.y+g.h){selected=g.id;refreshLayers();drag={id:g.id,dx:p.x-g.x,dy:p.y-g.y};canvas.setPointerCapture(e.pointerId);return}}for(const n of nodes().reverse()){const w=textWidth(n.text.split('\n')[0],n.fontId),h=CYD_TFT_FONTS[String(n.fontId)].h,left=n.x-(n.align==='center'?w/2:n.align==='right'?w:0);if(p.x>=left-4&&p.x<=left+w+8&&p.y>=n.y-5&&p.y<=n.y+h+8){selected=n.id;refreshLayers();drag={id:n.id,dx:p.x-n.x,dy:p.y-n.y};canvas.setPointerCapture(e.pointerId);break}}});canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=point(e);if(!data[page])data[page]={};const obj=items().find(a=>a.id===drag.id);const values={...data[page][drag.id],x:Math.max(0,Math.min(319,Math.round(p.x-drag.dx))),y:Math.max(0,Math.min(239,Math.round(p.y-drag.dy)))};if(obj.type!=='text'){values.x=Math.min(values.x,320-obj.w);values.y=Math.min(values.y,240-obj.h)}data[page][drag.id]=values;save();syncInputs();render()});canvas.addEventListener('pointerup',()=>drag=null);
+refreshLayers();
+</script>
+<script src="UI_TUNER_EDITOR.js"></script>
+</body>
+</html>
