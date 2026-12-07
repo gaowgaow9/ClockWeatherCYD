@@ -1,6 +1,6 @@
 ﻿# Device memory check
 
-Measured on COM18 after flashing the diagnostic build, 6 December 2026.
+Measured on the CYD hardware after flashing the diagnostic build, 6 December 2026.
 
 | Item | Result |
 | --- | --- |
@@ -22,6 +22,6 @@ Measured on COM18 after flashing the diagnostic build, 6 December 2026.
 
 The first sample during startup reported 117,136 bytes of free internal heap; the second sample after the initial weather/air-quality requests reported 123,592 bytes. Minimum free heap includes transient startup/network allocations. Static, internal-heap and LVGL-pool figures describe different accounting scopes and should not be added together.
 
-Flash hashes verified. The device booted and fetched weather and air-quality data. No crash appeared in the captured startup logs. The capture ended after the second memory sample (about 35 seconds after boot) because COM18 became inaccessible. This is a short startup observation, not a long-run leak or full interaction test.
+Flash hashes were verified, and the device booted and fetched weather and air-quality data without a crash in the captured startup. The serial capture ended after the second memory sample, about 35 seconds after boot. This is a short startup observation, not a long-run leak or full interaction test.
 
-Serial memory diagnostics run after 5 seconds, then every 30 seconds. Raw relevant output is saved in memory-check.log. The ota_slot field is the Arduino API's next-update-partition size; it is not unused flash or a claim that this firmware supports OTA.
+Serial memory diagnostics run after 5 seconds, then every 30 seconds. The `ota_slot` field is the Arduino API's next-update-partition size; it is not unused flash or a claim that this firmware supports OTA.

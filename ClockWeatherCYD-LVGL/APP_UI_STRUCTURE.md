@@ -13,7 +13,6 @@ A landscape clock, weather display and stopwatch for the ESP32-2432S028R (CYD). 
 | Tab bar | 28 px high |
 | Page area | 212 px high, with 6 px padding |
 | Usable content | 308 x 200 px |
-| Latest target | ESP32 on COM18 |
 | Build profile | esp32:esp32:jczn_2432s028r:PartitionScheme=huge_app |
 | Storage | 4 MiB flash; 3 MiB application partition; no OTA |
 
@@ -217,19 +216,12 @@ Only loop() and its callbacks access widgets. Weather/AQI requests can block the
 | ClockWeatherCYD_LVGL/lv_conf.h | Project-local LVGL settings and enabled fonts |
 | ClockWeatherCYD_LVGL/mqtt_display.h | MQTT scalar payload parsing helpers |
 | ClockWeatherCYD_LVGL/config.example.h | Empty public MQTT configuration template |
-| ClockWeatherCYD_LVGL/config.local.h | Ignored local MQTT settings; do not publish |
-| build.sh | Reproducible Arduino CLI build with display flags and quoted LV_CONF_PATH |
-| build/ | Compiled application, bootloader, partitions and merged binary; ignored |
-| compile.log | Latest successful build size report |
-| test_project.py | Source/architecture regression checks; not hardware UI tests |
-| original-before.json / original-after.json | SHA-256 manifests used to check the original CYD project |
-| output/clock-layout-preview.html | Earlier approved Clock mockup; not a live view of the firmware |
-| APP_UI_STRUCTURE.md / APP_UI_STRUCTURE.html | This current UI and structure summary |
+| build.sh | Arduino CLI build script |
+| output/clock-layout-preview.html | Earlier Clock mockup; not a live view of firmware |
+| APP_UI_STRUCTURE.md / APP_UI_STRUCTURE.html | UI and structure summary |
 
 ## Latest validation and limits
 
-Latest successful build: 1,522,047 bytes of application code (48% of the selected app partition), and 124,572 bytes of static global memory reported by Arduino (38%). Static totals exclude runtime network/TLS allocations and task stacks.
+The firmware build was verified with Arduino CLI. Hardware display appearance, swipe/touch behavior and long-run memory stability should be checked on the physical device.
 
-The firmware was flashed to COM18, flash hashes verified, and the device restarted. Serial output confirmed weather, air quality, NTP initialization, and live MQTT room readings. Fixed text widths were checked against the font metrics. Screen appearance, swipe/touch behavior, and long-run memory stability still require observation on the physical device; serial success is not a visual UI test.
-
-Existing implementation limits: HTTP Basic setup and MQTT are unencrypted; NVS is not encrypted; the setup password is visible on the device; outbound HTTPS has no project CA trust configuration. The original CYD firmware project was kept separate from this LVGL implementation.
+Security limitations: HTTP Basic setup and MQTT are unencrypted; NVS is not encrypted; the setup password is visible on the device; outbound HTTPS has no project CA trust configuration. The original CYD firmware remains separate from this LVGL implementation.
