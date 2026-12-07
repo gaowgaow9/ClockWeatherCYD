@@ -1,0 +1,37 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clock layout preview</title><style>body{margin:0;padding:24px;background:#080d16;color:#eaf2ff;font:16px Arial,sans-serif}main{max-width:760px;margin:auto}h1{font-size:20px;font-weight:500}p{color:#9caec8;line-height:1.5}</style></head><body><main><h1>Proposed clock layout</h1><p>Left two-thirds: larger time and date. Right third: room temperature, RH, outside temperature and AQI. Three hourly forecasts below. Example values; firmware unchanged.</p><div id="clock-layout-plan" class="viz-dotted-background" aria-label="Proposed 320 by 240 clock screen with two-thirds clock and one-third sensor readings">
+<style>
+#clock-layout-plan {padding:24px 0;}
+#clock-layout-plan .stage {position:relative;width:100%;max-width:640px;margin:auto;overflow:hidden;aspect-ratio:4/3;}
+#clock-layout-plan .screen {position:absolute;width:320px;height:240px;transform-origin:top left;background:#0c1220;color:#eaf2ff;font-family:Arial,sans-serif;font-variant-numeric:tabular-nums;}
+#clock-layout-plan .tabs {height:28px;display:flex;background:#182338;font-size:13px;}
+#clock-layout-plan .tabs span {width:80px;text-align:center;line-height:26px;box-sizing:border-box;}
+#clock-layout-plan .tabs .active {background:#263e52;border-bottom:2px solid #53d9ce;color:#53d9ce;}
+#clock-layout-plan .clock {position:absolute;left:6px;top:34px;width:202px;height:128px;background:#182338;border-radius:8px;text-align:center;}
+#clock-layout-plan .place {position:absolute;top:10px;width:100%;font-size:11px;color:#9caec8;letter-spacing:1px;}
+#clock-layout-plan .time {position:absolute;top:35px;width:100%;font-size:52px;line-height:56px;letter-spacing:-2px;}
+#clock-layout-plan .seconds {font-size:20px;letter-spacing:0;color:#53d9ce;margin-left:3px;}
+#clock-layout-plan .date {position:absolute;top:103px;width:100%;font-size:13px;color:#9caec8;}
+#clock-layout-plan .readings {position:absolute;left:212px;top:34px;width:102px;height:128px;display:grid;grid-template-rows:repeat(4,1fr);background:#182338;border-radius:8px;}
+#clock-layout-plan .reading {padding:2px 8px;display:flex;align-items:center;justify-content:space-between;gap:4px;}
+#clock-layout-plan .reading span {font-size:10px;line-height:11px;color:#9caec8;}
+#clock-layout-plan .reading strong {font-weight:500;font-size:20px;white-space:nowrap;}
+#clock-layout-plan .heading {position:absolute;left:10px;top:167px;font-size:10px;letter-spacing:1px;color:#53d9ce;}
+#clock-layout-plan .forecasts {position:absolute;left:6px;top:181px;display:flex;gap:4px;}
+#clock-layout-plan .forecast {width:100px;height:53px;border-radius:7px;background:#182338;text-align:center;}
+#clock-layout-plan .hour {font-size:12px;color:#9caec8;padding-top:4px;}
+#clock-layout-plan .weather {display:flex;justify-content:center;align-items:center;gap:8px;margin-top:2px;font-size:20px;}
+#clock-layout-plan .weather svg {width:24px;height:24px;color:#ffcf5c;}
+</style>
+<div class="stage"><div class="screen" role="img" aria-label="Example only: 18:16 and 42 seconds, Sunday 6 December, room 30.2 degrees, humidity 49 percent, outside 25.6 degrees, AQI 64, and three hourly forecast columns.">
+<div class="tabs"><span class="active">Clock</span><span>Weather</span><span>Timer</span><span>Settings</span></div>
+<div class="clock"><div class="place">LOCAL TIME</div><div class="time">18:16<span class="seconds">42</span></div><div class="date">Sun, 06 Dec 2026</div></div>
+<div class="readings"><div class="reading"><span>ROOM<br>°C</span><strong>30.2</strong></div><div class="reading"><span>ROOM<br>RH %</span><strong>49</strong></div><div class="reading"><span>OUT<br>°C</span><strong>25.6</strong></div><div class="reading"><span>US<br>AQI</span><strong>64</strong></div></div>
+<div class="heading">NEXT HOURS</div>
+<div class="forecasts"><div class="forecast"><div class="hour">19:00</div><div class="weather"><span aria-hidden="true" style="color:#ffcf5c">&#9728;</span><span>25°</span></div></div><div class="forecast"><div class="hour">20:00</div><div class="weather"><span aria-hidden="true" style="color:#b8cce4">&#9729;</span><span>24°</span></div></div><div class="forecast"><div class="hour">21:00</div><div class="weather"><span aria-hidden="true" style="color:#63baff">&#9730;</span><span>24°</span></div></div></div>
+</div></div>
+<script>
+(()=>{const root=document.getElementById('clock-layout-plan');const stage=root.querySelector('.stage');const screen=root.querySelector('.screen');const resize=()=>{screen.style.transform='scale('+stage.clientWidth/320+')';};resize();new ResizeObserver(resize).observe(stage);})();
+</script>
+</div>
+</main></body></html>

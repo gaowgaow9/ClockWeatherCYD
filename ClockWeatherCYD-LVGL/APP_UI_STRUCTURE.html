@@ -1,0 +1,105 @@
+﻿<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClockWeatherCYD-LVGL - UI and structure</title>
+<style>
+:root{color-scheme:dark;--bg:#020303;--card:#101313;--text:#f2f5f4;--muted:#a5b0ae;--accent:#70dfc3;--line:#28332f}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:40px 24px 72px}h1{font-size:clamp(26px,4vw,40px);line-height:1.2;max-width:850px}h2{margin:48px 0 16px;padding-top:12px;border-top:1px solid var(--line);font-size:25px;scroll-margin-top:16px}h3{font-size:20px;margin-top:30px;color:var(--accent)}p,li{max-width:1000px}a{color:var(--accent);text-underline-offset:3px}nav{display:flex;flex-wrap:wrap;gap:8px 20px;padding:20px 0;border-bottom:1px solid var(--line);margin-bottom:24px}nav a{font-size:14px}.table-wrap{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:8px}table{width:100%;border-collapse:collapse;text-align:left;background:var(--card)}th{color:var(--accent);font-weight:600}td,th{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}td:first-child{min-width:145px}pre{padding:20px;background:var(--card);border-radius:8px;overflow-x:auto;font:14px/1.5 Consolas,monospace;color:var(--text)}code{font-family:Consolas,monospace}p code,li code{background:var(--card);padding:2px 4px;border-radius:3px}.doc-label{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:1px}.print{margin:20px 0;color:var(--muted);font-size:13px}@media(max-width:600px){main{padding:22px 14px 48px}td,th{padding:9px 10px}pre{font-size:11px;padding:10px}}@media print{ :root{color-scheme:light;--bg:#fff;--card:#fff;--text:#111;--muted:#444;--accent:#145b49;--line:#ccc}body{font-size:10pt}main{padding:0;max-width:none}nav{display:none}h2{break-after:avoid;margin-top:24px}.table-wrap,pre{overflow:visible}tr,pre{break-inside:avoid}a{color:#145b49}pre{font-size:9pt}.print{display:none}}
+</style></head><body><main><div class="doc-label">Current firmware reference</div><nav aria-label="Contents"><a href="#overview">Overview</a><a href="#theme-and-typography">Theme and typography</a><a href="#clock-screen">Clock screen</a><a href="#weather-screen">Weather screen</a><a href="#timer-screen">Timer screen</a><a href="#settings-screen">Settings screen</a><a href="#runtime-architecture">Runtime architecture</a><a href="#data-sources-and-persistence">Data sources and persistence</a><a href="#hardware-and-rendering">Hardware and rendering</a><a href="#project-file-map">Project file map</a><a href="#latest-validation-and-limits">Latest validation and limits</a></nav><h1 id="clockweathercyd-lvgl-ui-and-application-structure">ClockWeatherCYD-LVGL: UI and application structure</h1>
+<p>Updated: 6 December 2026. This describes the current firmware source and latest flashed build, rather than earlier design previews.</p>
+<h2 id="overview">Overview</h2>
+<p>A landscape clock, weather display and stopwatch for the ESP32-2432S028R (CYD). The 320 x 240 ILI9341 touchscreen uses LVGL 9.6.0, TFT_eSPI and the original XPT2046 touch calibration. Four native LVGL tabs share a near-black theme.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Item</th><th scope="col">Current configuration</th></tr></thead><tbody><tr><td>Screens</td><td>Clock, Weather, Timer, Settings</td></tr><tr><td>Navigation</td><td>Tap a tab or swipe left/right</td></tr><tr><td>Tab bar</td><td>28 px high</td></tr><tr><td>Page area</td><td>212 px high, with 6 px padding</td></tr><tr><td>Usable content</td><td>308 x 200 px</td></tr><tr><td>Latest target</td><td>ESP32 on COM18</td></tr><tr><td>Build profile</td><td>esp32:esp32:jczn_2432s028r:PartitionScheme=huge_app</td></tr><tr><td>Storage</td><td>4 MiB flash; 3 MiB application partition; no OTA</td></tr></tbody></table></div>
+<h2 id="theme-and-typography">Theme and typography</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Role</th><th scope="col">Color / font</th></tr></thead><tbody><tr><td>Background</td><td>#020303, near-black</td></tr><tr><td>Cards</td><td>#101313, charcoal</td></tr><tr><td>Primary text</td><td>#F2F5F4</td></tr><tr><td>Secondary text</td><td>#A5B0AE</td></tr><tr><td>Accent</td><td>#70DFC3, mint</td></tr><tr><td>Selected tab</td><td>#1B2925 background with mint bottom border</td></tr><tr><td>Card shape</td><td>8 px corner radius, normally 6 px padding</td></tr><tr><td>Fonts</td><td>Montserrat 12, 14, 20, 32 and 48</td></tr></tbody></table></div>
+<p>Clock and stopwatch use cyd_digits_64, a condensed numeric bitmap font with 64px-tall digits, fixed 32px digit advances and 10px colons. It contains only -, 0-9 and : and uses 7840 bitmap bytes. Seconds retain fixed-width 20px Montserrat digits. Label boxes have fixed sizes, do not wrap, and update only when displayed values change. The font generator and attribution are included in the project.</p>
+<h2 id="clock-screen">Clock screen</h2>
+<p>The upper section has a roughly 2:1 width split: a 202 px clock card, a 4 px gap, and a 102 px readings card. The lower section holds three hourly forecast columns.</p>
+<pre><code>+--------------------------------------+
+| Clock | Weather | Timer | Settings    |
++------------------------+-------------+
+| LOCAL TIME             | T     29.9 C|
+|                        | RH      51% |
+|   HH:MM:ss              | out T 22.9 C|
+|                        | out RH  80% |
+| Sun, 06 Dec 2026        | AQI      63 |
++------------------------+-------------+
+| NEXT HOURS                           |
++------------+------------+------------+
+|   21:00    |   22:00    |   23:00    |
+| icon  23°  | icon  22°  | icon  22°  |
++------------+------------+------------+</code></pre>
+<p>Values above are illustrative; the device displays live data.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Element</th><th scope="col">Layout and behavior</th></tr></thead><tbody><tr><td>Time</td><td>HH:MM with 64 px tall condensed digits; :ss at 20 px; fixed positions and shared baseline</td></tr><tr><td>Date</td><td>12 px text below the time</td></tr><tr><td>T</td><td>MQTT room temperature; 20 px number and separate 12 px degree-C unit</td></tr><tr><td>RH</td><td>MQTT room humidity; 14 px value with %</td></tr><tr><td>out T</td><td>Outdoor temperature from Open-Meteo; same styling as room T</td></tr><tr><td>out RH</td><td>Outdoor humidity from Open-Meteo; 14 px value with %</td></tr><tr><td>AQI</td><td>US AQI, with three-level text color</td></tr><tr><td>Next hours</td><td>Three 100 x 53 px cards; time, vector weather icon and temperature</td></tr></tbody></table></div>
+<p>The top cards are 128 px high. The hourly heading starts at y=133, and hourly cards at y=147. Coordinates are relative to the page content origin. The final cards end at y=200. Very wide temperature values omit the decimal instead of shrinking the temperature font.</p>
+<h2 id="weather-screen">Weather screen</h2>
+<pre><code>+--------------------------------------+
+| Clock | Weather | Timer | Settings    |
++------------------------+-------------+
+| Location               | FEELS LIKE  |
+| 22.9°C       icon      | 24.1°C      |
+| Condition              | HUMIDITY    |
+|                        | 80%         |
++------------------------+-------------+
+| WIND    | RAIN    | US AQI | PM2.5    |
+| 8 km/h  | 0.0 mm  | 63     | 13.8     |
++--------------------------------------+
+| NEXT THREE DAYS                      |
++------------+------------+------------+
+|   12-07    |   12-08    |   12-09    |
+| icon H 29° | icon H 30° | icon H 29° |
+|      L 22° |      L 22° |      L 21° |
++------------+------------+------------+</code></pre>
+<p>The PM2.5 value on the actual screen includes ug/m3. Diagram values are illustrative.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Region</th><th scope="col">Position and content</th></tr></thead><tbody><tr><td>Upper left</td><td>x=0, y=0, 202 x 90 px; location, 32 px current temperature, condition and icon</td></tr><tr><td>Upper right</td><td>x=206, y=0, 102 x 90 px; feels-like temperature and humidity, with 20 px values</td></tr><tr><td>Middle row</td><td>x=0, y=94, 308 x 40 px; four columns for wind, rain, US AQI and PM2.5</td></tr><tr><td>Forecast heading</td><td>y=136; NEXT THREE DAYS</td></tr><tr><td>Daily forecasts</td><td>y=152; three 100 x 48 px cards with date, icon, high and low</td></tr></tbody></table></div>
+<p>Location and condition labels use ellipses for long text. Daily forecasts use API indices 1, 2 and 3: tomorrow and the next two days, excluding today.</p>
+<h3 id="air-quality-text-colors">Air-quality text colors</h3>
+<p>These are three simplified display bands, not the complete six-category US AQI scale. AQI and PM2.5 are colored independently. PM2.5 uses the current concentration rather than deriving its color from overall AQI.</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">Text color</th><th scope="col">US AQI</th><th scope="col">PM2.5 concentration</th></tr></thead><tbody><tr><td>Green #75E09A</td><td>0-50</td><td>0-9.0 ug/m3</td></tr><tr><td>Amber #FFCD66</td><td>51-100</td><td>Above 9.0 through 35.4 ug/m3</td></tr><tr><td>Red #FF7878</td><td>Above 100</td><td>Above 35.4 ug/m3</td></tr><tr><td>Gray</td><td>Missing or invalid</td><td>Missing or invalid</td></tr></tbody></table></div>
+<p>Breakpoint reference: <a href="https://aqs.epa.gov/aqsweb/documents/codetables/aqi_breakpoints.html">US EPA AQI breakpoints</a>. The same AQI coloring is applied on the Clock screen.</p>
+<h3 id="weather-icons">Weather icons</h3>
+<p>Icons are native LVGL drawing callbacks using rounded rectangles and lines, without image downloads or a separate icon font. Conditions include sun, partly cloudy, cloud, fog, rain, snow and storm; unavailable data shows a dash. Seven icon widgets are used: three hourly, one current and three daily. Icon codes cross the snapshot queue; rendering stays in the UI task.</p>
+<h2 id="timer-screen">Timer screen</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Element</th><th scope="col">Current layout</th></tr></thead><tbody><tr><td>Heading</td><td>Compact STOPWATCH label</td></tr><tr><td>Timer card</td><td>x=0, y=22, 308 x 114 px</td></tr><tr><td>Time</td><td>HH:MM:SS, 64 px tall condensed fixed-width digits, normal spacing, centered in a fixed 296 x 70 px label</td></tr><tr><td>Controls</td><td>START / PAUSE and RESET, each 152 x 48 px, at y=148</td></tr></tbody></table></div>
+<p>Start begins elapsed time. Pause preserves accumulated time. Reset stops and clears it. Values are based on unsigned millis() differences; the stopwatch resets after reboot and eventually wraps after a full 32-bit elapsed-millisecond cycle. Hours can grow beyond two digits. A paused, unchanged value does not trigger another label-text update.</p>
+<h2 id="settings-screen">Settings screen</h2>
+<p>Brightness appears first, followed by connection and provisioning details. The brightness range is 20-255; movement updates the backlight immediately and release saves the value. Long setup details remain accessible through vertical scrolling.</p>
+<p>The screen shows the configured place and UTC offset, Wi-Fi state, settings address, setup AP name and browser login information. Actual passwords and MQTT endpoint/topic values are deliberately excluded from this document.</p>
+<ul>
+<li>Browser settings path: /settings; browser username: admin.</li>
+<li>Setup AP name: CYD-Clock-Setup.</li>
+<li>With no saved Wi-Fi, the setup AP starts immediately. A saved connection failing for one minute triggers recovery AP mode.</li>
+<li>The AP stops after station connection succeeds.</li>
+<li>Saving browser settings stores Wi-Fi/location/UTC configuration and reboots. A blank Wi-Fi password keeps the stored password.</li>
+<li>The UTC offset is fixed; daylight-saving changes are not automatic.</li>
+</ul>
+<h2 id="runtime-architecture">Runtime architecture</h2>
+<pre><code>Open-Meteo weather / air quality     MQTT room sensor
+                  |                       |
+                  +----------+------------+
+                             v
+             networkTask on core 0
+       Wi-Fi + HTTP + MQTT + setup WebServer
+                             |
+             Snapshot POD / length-one queue
+                  xQueueOverwrite()
+                             |
+                  xQueueReceive()
+                             v
+                  Arduino loop / LVGL
+       widget updates + LVGL timer handler
+                  |                 ^
+           RGB565 flush          touch input
+                  v                 |
+             TFT_eSPI          XPT2046 SPI
+                  v
+          ILI9341 320 x 240 LCD</code></pre>
+<div class="table-wrap"><table><thead><tr><th scope="col">Component</th><th scope="col">Responsibility</th></tr></thead><tbody><tr><td>setup()</td><td>Hardware initialization, load preferences, MQTT/server setup, initGui(), start network task</td></tr><tr><td>networkTask()</td><td>Own network objects and mutable weather state; run MQTT, provisioning and scheduled requests</td></tr><tr><td>publishSnapshot()</td><td>Format bounded display strings and copy icon codes / AQI / PM2.5 into a POD snapshot</td></tr><tr><td>Snapshot queue</td><td>One latest snapshot; overwriting discards older queued state</td></tr><tr><td>loop()</td><td>Consume snapshots, update widgets and clock/stopwatch, call lv_timer_handler()</td></tr><tr><td>initGui()</td><td>Create the tab view, cards, labels, controls, icons and fixed-width font descriptors</td></tr><tr><td>weatherIconDraw()</td><td>Draw weather symbols inside LVGL draw events</td></tr><tr><td>flushDisplay()</td><td>Swap RGB565 bytes once, transfer pixels synchronously, signal flush completion</td></tr><tr><td>touchRead()</td><td>Forward original calibrated touch coordinates and press/release state to LVGL</td></tr></tbody></table></div>
+<p>Only loop() and its callbacks access widgets. Weather/AQI requests can block the network task, including MQTT/provisioning servicing, but do not run inside the LVGL loop. The network task delays 50 ms per iteration; the UI handler loop delays about 5 ms. Clock/stopwatch display calculations run every 100 ms, with unchanged numeric text skipped.</p>
+<h2 id="data-sources-and-persistence">Data sources and persistence</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Data</th><th scope="col">Source / cadence</th></tr></thead><tbody><tr><td>Time</td><td>NTP; configured after the initial weather requests</td></tr><tr><td>Current and hourly weather</td><td>Open-Meteo forecast API</td></tr><tr><td>Daily forecasts</td><td>Four days fetched, with only the next three displayed</td></tr><tr><td>Air quality</td><td>Open-Meteo air-quality API; US AQI and PM2.5</td></tr><tr><td>Weather/AQI refresh</td><td>First Wi-Fi connection and approximately every 15 minutes</td></tr><tr><td>Room T and RH</td><td>Two independent scalar MQTT topics; broker configuration copied from original CYD firmware into ignored config.local.h</td></tr><tr><td>MQTT retry</td><td>10 seconds; TCP port 1883</td></tr><tr><td>Stored configuration</td><td>ESP32 Preferences / NVS namespace clockwx</td></tr><tr><td>Brightness</td><td>Loaded on startup; persisted on slider release</td></tr><tr><td>Stopwatch</td><td>RAM only; not restored after reboot</td></tr></tbody></table></div>
+<h2 id="hardware-and-rendering">Hardware and rendering</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">Part</th><th scope="col">Configuration</th></tr></thead><tbody><tr><td>MCU</td><td>ESP32; no PSRAM dependency</td></tr><tr><td>Display</td><td>ILI9341, 320 x 240 landscape, rotation 1</td></tr><tr><td>Display SPI</td><td>HSPI, 40 MHz; MOSI 13, MISO 12, SCLK 14, CS 15, DC 2, reset -1</td></tr><tr><td>Backlight</td><td>GPIO 21, PWM</td></tr><tr><td>Touch SPI</td><td>VSPI; SCLK 25, MISO 39, MOSI 32, CS 33, IRQ 36</td></tr><tr><td>Framebuffer</td><td>RGB565 partial rendering, 320 x 12 pixels = 7,680 bytes</td></tr><tr><td>LVGL memory</td><td>Built-in 64 KiB heap</td></tr></tbody></table></div>
+<h2 id="project-file-map">Project file map</h2>
+<div class="table-wrap"><table><thead><tr><th scope="col">File / directory</th><th scope="col">Purpose</th></tr></thead><tbody><tr><td>ClockWeatherCYD_LVGL/ClockWeatherCYD_LVGL.ino</td><td>Application, services, UI, rendering and touch integration</td></tr><tr><td>ClockWeatherCYD_LVGL/lv_conf.h</td><td>Project-local LVGL settings and enabled fonts</td></tr><tr><td>ClockWeatherCYD_LVGL/mqtt_display.h</td><td>MQTT scalar payload parsing helpers</td></tr><tr><td>ClockWeatherCYD_LVGL/config.example.h</td><td>Empty public MQTT configuration template</td></tr><tr><td>ClockWeatherCYD_LVGL/config.local.h</td><td>Ignored local MQTT settings; do not publish</td></tr><tr><td>build.sh</td><td>Reproducible Arduino CLI build with display flags and quoted LV_CONF_PATH</td></tr><tr><td>build/</td><td>Compiled application, bootloader, partitions and merged binary; ignored</td></tr><tr><td>compile.log</td><td>Latest successful build size report</td></tr><tr><td>test_project.py</td><td>Source/architecture regression checks; not hardware UI tests</td></tr><tr><td>original-before.json / original-after.json</td><td>SHA-256 manifests used to check the original CYD project</td></tr><tr><td>output/clock-layout-preview.html</td><td>Earlier approved Clock mockup; not a live view of the firmware</td></tr><tr><td>APP_UI_STRUCTURE.md / APP_UI_STRUCTURE.html</td><td>This current UI and structure summary</td></tr></tbody></table></div>
+<h2 id="latest-validation-and-limits">Latest validation and limits</h2>
+<p>Latest successful build: 1,522,047 bytes of application code (48% of the selected app partition), and 124,572 bytes of static global memory reported by Arduino (38%). Static totals exclude runtime network/TLS allocations and task stacks.</p>
+<p>The firmware was flashed to COM18, flash hashes verified, and the device restarted. Serial output confirmed weather, air quality, NTP initialization, and live MQTT room readings. Fixed text widths were checked against the font metrics. Screen appearance, swipe/touch behavior, and long-run memory stability still require observation on the physical device; serial success is not a visual UI test.</p>
+<p>Existing implementation limits: HTTP Basic setup and MQTT are unencrypted; NVS is not encrypted; the setup password is visible on the device; outbound HTTPS has no project CA trust configuration. The original CYD firmware project was kept separate from this LVGL implementation.</p><p class="print">Standalone, offline document. Generated from APP_UI_STRUCTURE.md. Use the browser print command to save a PDF.</p></main></body></html>

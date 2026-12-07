@@ -49,3 +49,7 @@ Open `UI_TUNER.html` with `tft-fonts.js` and `UI_TUNER_EDITOR.js` beside it. No 
 - Third-party TFT_eSPI font license notices are retained in `TFT_ESPI_LICENSE.txt` and the font asset. No license has been selected for the project's own code; do not assume an open-source license grant.
 
 Hardware operation, provisioning and network behavior must be tested on your board; a successful compile is not hardware verification.
+
+## LVGL edition
+
+A separate native-LVGL firmware variant is available in [ClockWeatherCYD-LVGL](ClockWeatherCYD-LVGL/README.md). It is maintained alongside the original TFT_eSPI firmware above.
